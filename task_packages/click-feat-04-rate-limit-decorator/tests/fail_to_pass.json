@@ -1,0 +1,4 @@
+[
+  "tests/test_feature.py::test_rate_limit_allows_under_threshold",
+  "tests/test_feature.py::test_rate_limit_blocks_excessive_calls"
+]

@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # 1. CodeForge FastAPI Application & Task Factory Monolith
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codeforge-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://codeforge:forgepass123@postgres:5432/codeforge_db
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=codeforge-super-secret-key-production-ready-2026
+      - DOCKER_ENABLED=true
+      - SANDBOX_TIMEOUT_SECONDS=5
+      - SANDBOX_MAX_MEMORY_MB=256
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./sample_repo:/app/sample_repo:ro
+    networks:
+      - codeforge-network
+    restart: unless-stopped
+
+  # 2. Isolated Execution Sandbox Runner Container
+  # Enforces CPU, memory, read-only root, and network isolation limits
+  sandbox-runner:
+    image: python:3.12-slim
+    container_name: codeforge-sandbox-runner
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 256M
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:rw,size=64m
+    command: ["sleep", "infinity"]
+
+  # 3. PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: codeforge-postgres
+    environment:
+      POSTGRES_USER: codeforge
+      POSTGRES_PASSWORD: forgepass123
+      POSTGRES_DB: codeforge_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeforge -d codeforge_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - codeforge-network
+
+  # 4. Redis Cache & Job Queue
+  redis:
+    image: redis:7-alpine
+    container_name: codeforge-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - codeforge-network
+
+networks:
+  codeforge-network:
+    driver: bridge
+
+volumes:
+  pgdata:

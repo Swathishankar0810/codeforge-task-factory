@@ -1,0 +1,48 @@
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -1,6 +1,7 @@
+ import inspect
+ import typing as t
++import time
+ from functools import update_wrapper
+ 
+ from .core import Argument
+@@ -11,6 +12,7 @@
+ from .core import Option
+ from .core import Parameter
+ from .globals import get_current_context
++from .exceptions import ClickException
+ 
+ 
+@@ -370,6 +372,25 @@
+     return decorator
+ 
+ 
++def rate_limit(max_calls: int, period: float) -> t.Callable[[t.Callable[..., t.Any]], t.Callable[..., t.Any]]:
++    """Decorator that enforces rate limiting on command invocations."""
++    def decorator(f: t.Callable[..., t.Any]) -> t.Callable[..., t.Any]:
++        calls: t.List[float] = []
++
++        def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
++            now = time.time()
++            # Evict timestamps older than rolling period
++            while calls and calls[0] <= now - period:
++                calls.pop(0)
++            if len(calls) >= max_calls:
++                raise ClickException(f"Rate limit exceeded: maximum {max_calls} calls per {period}s.")
++            calls.append(now)
++            return f(*args, **kwargs)
++
++        return update_wrapper(wrapper, f)
++    return decorator
++
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -35,6 +35,7 @@
+     "progressbar",
+     "prompt",
++    "rate_limit",
+     "secho",
+     "style",

@@ -1,0 +1,59 @@
+diff --git a/src/click/types.py b/src/click/types.py
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1,5 +1,7 @@
+ import os
+ import stat
++import re
++from datetime import timedelta
+ import typing as t
+ from gettext import gettext as _
+ 
+@@ -835,6 +837,45 @@
+ class DateTime(ParamType):
+     name = "datetime"
+ 
++class DurationParamType(ParamType):
++    name = "duration"
++
++    _pattern = re.compile(r'^(?:(?P<days>\d+)(?:d|day|days))?(?:(?P<hours>\d+)(?:h|hr|hours))?(?:(?P<minutes>\d+)(?:m|min|minutes))?(?:(?P<seconds>\d+)(?:s|sec|seconds)?)?$', re.IGNORECASE)
++
++    def convert(
++        self, value: t.Any, param: t.Optional["Parameter"], ctx: t.Optional["Context"]
++    ) -> t.Any:
++        if isinstance(value, timedelta):
++            return value
++        if isinstance(value, (int, float)):
++            return timedelta(seconds=value)
++        if not isinstance(value, str):
++            self.fail(f"'{value}' is not a valid duration.", param, ctx)
++
++        val = value.strip()
++        if not val or val.startswith("-"):
++            self.fail(f"'{value}' is not a valid duration.", param, ctx)
++
++        match = self._pattern.match(val)
++        if not match or not any(match.groups()):
++            self.fail(f"'{value}' is not a valid duration.", param, ctx)
++
++        parts = match.groupdict()
++        days = int(parts.get("days") or 0)
++        hours = int(parts.get("hours") or 0)
++        minutes = int(parts.get("minutes") or 0)
++        seconds = int(parts.get("seconds") or 0)
++
++        return timedelta(days=days, hours=hours, minutes=minutes, seconds=seconds)
++
++DURATION = DurationParamType()
++Duration = DurationParamType
++
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -62,6 +62,8 @@
+     "Choice",
+     "DateTime",
++    "Duration",
++    "DURATION",
+     "File",
+     "FloatRange",

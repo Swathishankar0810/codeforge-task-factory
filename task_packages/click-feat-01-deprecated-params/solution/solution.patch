@@ -1,0 +1,49 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -23,6 +23,7 @@
+ import typing as t
+ from contextlib import ExitStack
+ from functools import update_wrapper
++import warnings
+ from gettext import gettext as _
+ from gettext import ngettext
+ from itertools import chain
+@@ -2300,6 +2301,7 @@
+         callback: t.Optional[t.Callable[..., t.Any]] = None,
+         nargs: t.Optional[int] = None,
+         multiple: bool = False,
++        deprecated: t.Union[bool, str] = False,
+         metavar: t.Optional[str] = None,
+         expose_value: bool = True,
+         is_eager: bool = False,
+@@ -2338,6 +2340,7 @@
+         self.callback = callback
+         self.nargs = 1 if nargs is None else nargs
+         self.multiple = multiple
++        self.deprecated = deprecated
+         self.expose_value = expose_value
+         self.default = default
+         self.required = required
+@@ -2425,6 +2428,12 @@
+             value = self.process_value(ctx, value)
+ 
+         if self.callback is not None:
++            if self.deprecated and value is not None and value != self.default:
++                msg = f"Option '{self.name}' is deprecated: {self.deprecated}" if isinstance(self.deprecated, str) else f"Option '{self.name}' is deprecated."
++                warnings.warn(msg, FutureWarning, stacklevel=2)
+             value = self.callback(ctx, self, value)
++        elif self.deprecated and value is not None and value != self.default:
++            msg = f"Option '{self.name}' is deprecated: {self.deprecated}" if isinstance(self.deprecated, str) else f"Option '{self.name}' is deprecated."
++            warnings.warn(msg, FutureWarning, stacklevel=2)
+ 
+         if self.expose_value:
+@@ -2750,6 +2759,8 @@
+         help = self.help or ""
+         extra = []
+ 
++        if self.deprecated:
++            extra.append(_("Deprecated"))
+         if self.default is not None and self.show_default:
+             extra.append(
+                 _("default: {default}").format(

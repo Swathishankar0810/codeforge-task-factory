@@ -1,0 +1,4 @@
+[
+  "tests/test_feature.py::test_structured_output_json_format",
+  "tests/test_feature.py::test_structured_output_text_format"
+]

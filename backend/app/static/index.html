@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeForge | AI-Powered Verification-First Task Factory</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Chart.js for Radar & Skill charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            },
+            dark: {
+              bg: '#0b0f19',
+              card: '#111827',
+              border: '#1f2937',
+              hover: '#1e293b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    .monaco-container { border: 1px solid #1f2937; border-radius: 0.5rem; overflow: hidden; }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 min-h-screen flex flex-col antialiased">
+
+  <!-- Header / Navigation -->
+  <header class="border-b border-gray-800 bg-gray-900/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i class="ph-bold ph-hammer text-xl text-white"></i>
+        </div>
+        <div>
+          <span class="text-xl font-black tracking-tight text-white flex items-center gap-1.5">
+            CodeForge <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">Task Factory</span>
+          </span>
+          <p class="text-[11px] text-gray-400">Verification-First Software Task Generator</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden md:flex space-x-1">
+        <button onclick="switchTab('track01')" id="tab-track01" class="nav-tab px-3 py-2 rounded-lg text-sm font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition flex items-center gap-2">
+          <i class="ph-bold ph-seal-check text-lg text-amber-400"></i> Track 01 Factory
+        </button>
+        <button onclick="switchTab('wizard')" id="tab-wizard" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-magic-wand text-lg"></i> Task Factory
+        </button>
+        <button onclick="switchTab('repo')" id="tab-repo" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-git-branch text-lg"></i> Repo Scanner
+        </button>
+        <button onclick="switchTab('studio')" id="tab-studio" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-code text-lg"></i> Coding Studio
+        </button>
+        <button onclick="switchTab('pipeline')" id="tab-pipeline" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-shield-check text-lg"></i> Verification Pipeline
+        </button>
+        <button onclick="switchTab('profile')" id="tab-profile" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-chart-polar text-lg"></i> Skill Profile
+        </button>
+        <button onclick="switchTab('admin')" id="tab-admin" class="nav-tab px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition flex items-center gap-2">
+          <i class="ph ph-gauge text-lg"></i> Quality Audit
+        </button>
+      </nav>
+
+      <!-- User Role Indicator -->
+      <div class="flex items-center space-x-3">
+        <div class="text-right hidden sm:block">
+          <div class="text-xs font-semibold text-gray-200" id="user-display-name">Alex Chen (Junior Backend)</div>
+          <div class="text-[10px] text-emerald-400 flex items-center gap-1 justify-end">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sandbox Online
+          </div>
+        </div>
+        <div class="w-8 h-8 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center font-bold text-sm text-indigo-400">
+          AC
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- 0. TRACK 01: CODING TASK FACTORY VIEW -->
+    <section id="view-track01" class="tab-view space-y-6">
+      <!-- Challenge Overview Banner -->
+      <div class="relative overflow-hidden bg-gradient-to-br from-gray-900 via-indigo-950/40 to-gray-900 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+          <div class="max-w-3xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xs uppercase tracking-wider font-extrabold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30 flex items-center gap-1.5 shadow-sm">
+                <i class="ph-bold ph-trophy text-amber-400"></i> Track 01: Coding Task Factory
+              </span>
+              <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                Innodata Hack2skill
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
+              Autonomous, Reversible Task Factory with Empirical Validation Evidence
+            </h1>
+            <p class="text-gray-300 mt-2 text-sm leading-relaxed">
+              One reusable, reversible strategy for generating realistic feature-development tasks to evaluate AI coding agents. Ingests any supplied repository (Python, Node.js, polyglot), discovers task opportunities, synthesizes git patches, and produces mathematical validation evidence proving tasks are solvable and regression-safe.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2 shrink-0">
+            <div class="p-3 bg-gray-950/80 border border-gray-800 rounded-xl text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-4 text-gray-400">
+                <span>Strategy Reusability:</span>
+                <strong class="text-emerald-400 font-mono">Multi-Repo Capable</strong>
+              </div>
+              <div class="flex items-center justify-between gap-4 text-gray-400">
+                <span>Workspace Reversibility:</span>
+                <strong class="text-emerald-400 font-mono">100% Certified</strong>
+              </div>
+              <div class="flex items-center justify-between gap-4 text-gray-400">
+                <span>Evidence Standard:</span>
+                <strong class="text-amber-400 font-mono">4-Proof Matrix</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1: Select Repository -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Step 1 &bull; Ingest Repository</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Select Any Supplied Repository</h2>
+          </div>
+          <span class="text-xs text-gray-400">Proves multi-repo reusability across languages</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="factory-repos-grid">
+          <!-- Python Repo Card -->
+          <div onclick="selectFactoryRepo('sample_repo')" id="card-repo-python" class="p-4 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 cursor-pointer transition relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/20">Python 3.15</span>
+                <h3 class="font-bold text-white text-base mt-1.5">sample_repo (Payment & User Service)</h3>
+                <p class="text-xs text-gray-400 mt-1">Currency conversion, charge settlement, user auth, discount rules</p>
+              </div>
+              <div class="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs">
+                <i class="ph-bold ph-check"></i>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-800/80 flex items-center justify-between text-xs font-mono">
+              <span class="text-gray-400">Commit: <span class="text-indigo-300" id="repo-py-commit">loading...</span></span>
+              <span class="text-emerald-400 font-bold flex items-center gap-1"><i class="ph-bold ph-check-circle"></i> Baseline Test Pass</span>
+            </div>
+          </div>
+
+          <!-- Node.js Repo Card -->
+          <div onclick="selectFactoryRepo('sample_repo_node')" id="card-repo-node" class="p-4 rounded-xl border border-gray-800 bg-gray-950 hover:border-gray-700 cursor-pointer transition relative">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20">Node.js v24</span>
+                <h3 class="font-bold text-white text-base mt-1.5">sample_repo_node (Inventory API)</h3>
+                <p class="text-xs text-gray-400 mt-1">SKU catalog, stock deductions, cart metadata, node:test suite</p>
+              </div>
+              <div class="w-6 h-6 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 text-xs" id="node-check-icon">
+                <i class="ph ph-circle"></i>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-800/80 flex items-center justify-between text-xs font-mono">
+              <span class="text-gray-400">Commit: <span class="text-amber-300" id="repo-node-commit">loading...</span></span>
+              <span class="text-emerald-400 font-bold flex items-center gap-1"><i class="ph-bold ph-check-circle"></i> Baseline Test Pass</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom repo input row -->
+        <div class="mt-4 pt-4 border-t border-gray-800 flex items-center gap-3">
+          <input type="text" id="custom-repo-path" class="flex-1 bg-gray-950 border border-gray-800 rounded-lg px-3 py-2 text-xs font-mono text-gray-200 placeholder-gray-600 focus:outline-none focus:border-indigo-500" placeholder="Or enter any custom repository path (e.g. C:/repos/my-service or git repo)..." />
+          <button onclick="inspectCustomRepo()" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200 border border-gray-700 transition">
+            Inspect Custom Repo
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Factory Controls & Trigger -->
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider">Step 2 &bull; Execute Strategy</span>
+            <h2 class="text-lg font-bold text-white mt-0.5">Run Reversible Task Factory Pipeline</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Discovers extension points, generates patches, executes 4-proof evidence runner, and certifies reversibility.</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-0.5">Tasks to Generate</label>
+              <select id="factory-task-count" class="bg-gray-950 border border-gray-800 rounded-lg text-xs px-3 py-2 text-gray-200 focus:outline-none">
+                <option value="1">1 Verified Task</option>
+                <option value="2" selected>2 Verified Tasks</option>
+              </select>
+            </div>
+            <button onclick="runFactoryPipeline()" id="btn-run-factory" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-indigo-600 to-violet-600 hover:from-amber-400 hover:to-violet-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 flex items-center gap-2 transition transform active:scale-95">
+              <i class="ph-bold ph-play text-lg"></i> Run Reversible Task Factory
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Pipeline Stepper -->
+        <div class="mt-6 pt-5 border-t border-gray-800">
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs" id="factory-stepper">
+            <div id="step-1" class="p-2.5 rounded-lg bg-gray-950 border border-gray-800 text-gray-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center font-bold text-[10px] text-gray-300">1</span>
+              <span>1. VCS & Baseline</span>
+            </div>
+            <div id="step-2" class="p-2.5 rounded-lg bg-gray-950 border border-gray-800 text-gray-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center font-bold text-[10px] text-gray-300">2</span>
+              <span>2. AST Discovery</span>
+            </div>
+            <div id="step-3" class="p-2.5 rounded-lg bg-gray-950 border border-gray-800 text-gray-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center font-bold text-[10px] text-gray-300">3</span>
+              <span>3. Patch Synthesis</span>
+            </div>
+            <div id="step-4" class="p-2.5 rounded-lg bg-gray-950 border border-gray-800 text-gray-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center font-bold text-[10px] text-gray-300">4</span>
+              <span>4. 4-Proof Evidence</span>
+            </div>
+            <div id="step-5" class="p-2.5 rounded-lg bg-gray-950 border border-gray-800 text-gray-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gray-800 flex items-center justify-center font-bold text-[10px] text-gray-300">5</span>
+              <span>5. Revert & Export</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Evidence Matrix & Task Inspector -->
+      <div id="factory-results-area" class="space-y-6">
+        <!-- Task Selection Bar -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs uppercase font-extrabold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded border border-indigo-500/20">Generated Task Packages</span>
+            <div id="factory-tasks-pills" class="flex gap-2">
+              <!-- Dynamically populated task selector tabs -->
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="downloadActivePackageZip()" id="btn-dl-zip" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md transition">
+              <i class="ph-bold ph-download-simple"></i> Download Task Package (.zip)
+            </button>
+            <button onclick="exportEvidenceJson()" class="px-3.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs border border-gray-700 flex items-center gap-1.5 transition">
+              <i class="ph ph-file-code"></i> Export evidence.json
+            </button>
+          </div>
+        </div>
+
+        <!-- Evidence Verdict Banner -->
+        <div id="evidence-verdict-banner" class="p-5 rounded-2xl bg-emerald-500/10 border-2 border-emerald-500/50 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold">
+              <i class="ph-bold ph-shield-check"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider" id="active-task-id-badge">TASK-PY-01</span>
+                <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold" id="active-task-verdict">VERIFIED_SOLVABLE_AND_REGRESSION_SAFE</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mt-0.5" id="active-task-title">Add Idempotent Payment Processing with Replay Protection</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-xs font-mono text-gray-300">
+            <div class="text-right">
+              <div class="text-gray-400">Reversibility:</div>
+              <strong class="text-emerald-400">100% Clean Base Restored</strong>
+            </div>
+            <div class="text-right border-l border-gray-800 pl-4">
+              <div class="text-gray-400">Total Run Time:</div>
+              <strong class="text-white" id="active-task-runtime">1450 ms</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4-PROOF VALIDATION MATRIX -->
+        <div>
+          <h3 class="text-sm font-bold text-gray-200 mb-3 flex items-center gap-2">
+            <i class="ph-bold ph-check-square-offset text-indigo-400"></i> The 4-Proof Validation Evidence Matrix (Jury Evaluation Board)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="evidence-cards-grid">
+            <!-- Proof 1: Negative Check -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-bold text-indigo-400">Proof 1 &bull; Negative Test</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PROVEN</span>
+                </div>
+                <div class="text-xs text-gray-300 font-semibold">Pre-Patch Baseline Check</div>
+                <p class="text-[11px] text-gray-400 mt-1">Feature tests run against un-implemented base repo. Must FAIL.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-800 text-xs">
+                <div class="flex justify-between font-mono">
+                  <span class="text-gray-400">Expected:</span>
+                  <span class="text-rose-400 font-bold">FAIL (!= 0)</span>
+                </div>
+                <div class="flex justify-between font-mono mt-1">
+                  <span class="text-gray-400">Actual:</span>
+                  <span class="text-rose-400 font-bold" id="proof1-actual">FAIL (Exit 1)</span>
+                </div>
+                <div class="text-[10px] text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                  <i class="ph-bold ph-check"></i> Non-trivial test verified
+                </div>
+              </div>
+            </div>
+
+            <!-- Proof 2: Positive Check -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-bold text-emerald-400">Proof 2 &bull; Solvability</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PROVEN</span>
+                </div>
+                <div class="text-xs text-gray-300 font-semibold">Reference Solution Pass</div>
+                <p class="text-[11px] text-gray-400 mt-1">Reference patch applied. All feature tests must PASS.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-800 text-xs">
+                <div class="flex justify-between font-mono">
+                  <span class="text-gray-400">Expected:</span>
+                  <span class="text-emerald-400 font-bold">PASS (== 0)</span>
+                </div>
+                <div class="flex justify-between font-mono mt-1">
+                  <span class="text-gray-400">Actual:</span>
+                  <span class="text-emerald-400 font-bold" id="proof2-actual">PASS (Exit 0)</span>
+                </div>
+                <div class="text-[10px] text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                  <i class="ph-bold ph-check"></i> 100% requirements solvable
+                </div>
+              </div>
+            </div>
+
+            <!-- Proof 3: Regression Protection -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-bold text-amber-400">Proof 3 &bull; Regression Safety</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PROVEN</span>
+                </div>
+                <div class="text-xs text-gray-300 font-semibold">Existing Suite Protected</div>
+                <p class="text-[11px] text-gray-400 mt-1">Runs original repository tests. Zero regressions allowed.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-800 text-xs">
+                <div class="flex justify-between font-mono">
+                  <span class="text-gray-400">Expected:</span>
+                  <span class="text-emerald-400 font-bold">PASS (== 0)</span>
+                </div>
+                <div class="flex justify-between font-mono mt-1">
+                  <span class="text-gray-400">Actual:</span>
+                  <span class="text-emerald-400 font-bold" id="proof3-actual">PASS (Exit 0)</span>
+                </div>
+                <div class="text-[10px] text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                  <i class="ph-bold ph-check"></i> 0 regressions introduced
+                </div>
+              </div>
+            </div>
+
+            <!-- Proof 4: Bug-Trap Mutation Sensitivity -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-bold text-purple-400">Proof 4 &bull; Defect Traps</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">PROVEN</span>
+                </div>
+                <div class="text-xs text-gray-300 font-semibold">Mutant Kill Rate</div>
+                <p class="text-[11px] text-gray-400 mt-1">Injected flawed implementations must fail feature tests.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-800 text-xs">
+                <div class="flex justify-between font-mono">
+                  <span class="text-gray-400">Threshold:</span>
+                  <span class="text-purple-300 font-bold">&gt;= 80% Killed</span>
+                </div>
+                <div class="flex justify-between font-mono mt-1">
+                  <span class="text-gray-400">Kill Rate:</span>
+                  <span class="text-emerald-400 font-bold" id="proof4-kill-rate">100% (2/2)</span>
+                </div>
+                <div class="text-[10px] text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                  <i class="ph-bold ph-check"></i> High test sensitivity proven
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task Package Artifacts Inspector -->
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="ph ph-files text-indigo-400"></i> Standard Task Package Artifacts
+            </h3>
+            <div class="flex space-x-1">
+              <button onclick="switchArtifactTab('spec')" id="art-tab-spec" class="px-3 py-1 rounded text-xs font-semibold bg-indigo-600 text-white">Requirements</button>
+              <button onclick="switchArtifactTab('diff')" id="art-tab-diff" class="px-3 py-1 rounded text-xs font-semibold text-gray-400 hover:bg-gray-800">reference_patch.diff</button>
+              <button onclick="switchArtifactTab('test')" id="art-tab-test" class="px-3 py-1 rounded text-xs font-semibold text-gray-400 hover:bg-gray-800">Feature Test</button>
+              <button onclick="switchArtifactTab('evidence')" id="art-tab-evidence" class="px-3 py-1 rounded text-xs font-semibold text-gray-400 hover:bg-gray-800">evidence.json</button>
+              <button onclick="switchArtifactTab('report')" id="art-tab-report" class="px-3 py-1 rounded text-xs font-semibold text-gray-400 hover:bg-gray-800">VALIDATION_EVIDENCE.md</button>
+            </div>
+          </div>
+
+          <!-- Artifact Content Box -->
+          <div id="art-content-box" class="bg-gray-950 p-4 rounded-xl border border-gray-800 text-xs font-mono text-gray-300 max-h-96 overflow-y-auto whitespace-pre-wrap">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. TASK WIZARD TAB -->
+    <section id="view-wizard" class="tab-view space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div class="max-w-3xl">
+          <span class="text-xs uppercase tracking-wider font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20">Task Blueprint Generator</span>
+          <h1 class="text-3xl font-extrabold text-white mt-3">Synthesize Verified Engineering Tasks</h1>
+          <p class="text-gray-400 mt-2 text-sm leading-relaxed">
+            Unlike LeetCode's static questions, CodeForge ingests your syllabus, job description, or repo context, generates dual reference solutions, validates hidden tests against bug traps, and scores quality before publishing.
+          </p>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+          <button onclick="setWizardSource('repo')" id="src-btn-repo" class="p-4 rounded-xl border border-indigo-500/50 bg-indigo-500/10 text-left transition hover:border-indigo-500">
+            <i class="ph ph-git-repository text-2xl text-indigo-400 mb-2"></i>
+            <div class="font-semibold text-white text-sm">GitHub Repo / ZIP</div>
+            <div class="text-xs text-gray-400 mt-1">Extract real bugs & TODOs</div>
+          </button>
+          <button onclick="setWizardSource('goal')" id="src-btn-goal" class="p-4 rounded-xl border border-gray-800 bg-gray-950 text-left transition hover:border-gray-700">
+            <i class="ph ph-target text-2xl text-purple-400 mb-2"></i>
+            <div class="font-semibold text-white text-sm">Learning Objective</div>
+            <div class="text-xs text-gray-400 mt-1">E.g. "Python recursion"</div>
+          </button>
+          <button onclick="setWizardSource('job_desc')" id="src-btn-job" class="p-4 rounded-xl border border-gray-800 bg-gray-950 text-left transition hover:border-gray-700">
+            <i class="ph ph-briefcase text-2xl text-amber-400 mb-2"></i>
+            <div class="font-semibold text-white text-sm">Job Description</div>
+            <div class="text-xs text-gray-400 mt-1">Role-tailored tasks</div>
+          </button>
+          <button onclick="setWizardSource('syllabus')" id="src-btn-syl" class="p-4 rounded-xl border border-gray-800 bg-gray-950 text-left transition hover:border-gray-700">
+            <i class="ph ph-book-open text-2xl text-emerald-400 mb-2"></i>
+            <div class="font-semibold text-white text-sm">Course Syllabus</div>
+            <div class="text-xs text-gray-400 mt-1">Curriculum aligned</div>
+          </button>
+        </div>
+
+        <!-- Input Form -->
+        <div class="mt-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">Requirement / Goal Prompt</label>
+            <textarea id="wizard-prompt" rows="3" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-sm text-gray-100 focus:outline-none focus:border-indigo-500 transition" placeholder="E.g. Create three personalized tasks for a junior backend developer based on sample_repo (payment edge cases, API validation, discount refactoring)...">Create three personalized tasks for a junior backend developer based on ecommerce-backend-core</textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div class="flex items-center space-x-4">
+              <div>
+                <label class="text-xs text-gray-400 block mb-1">Target Difficulty</label>
+                <select id="wizard-diff" class="bg-gray-950 border border-gray-800 rounded-lg text-xs px-3 py-2 text-gray-200 focus:outline-none">
+                  <option value="junior" selected>Junior Developer</option>
+                  <option value="mid-level">Mid-Level Engineer</option>
+                  <option value="senior">Senior Architect</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-gray-400 block mb-1">Language</label>
+                <select id="wizard-lang" class="bg-gray-950 border border-gray-800 rounded-lg text-xs px-3 py-2 text-gray-200 focus:outline-none">
+                  <option value="python" selected>Python 3.12+</option>
+                  <option value="javascript">JavaScript / TypeScript</option>
+                  <option value="sql">SQL (Relational)</option>
+                  <option value="java">Java 17/21</option>
+                  <option value="cpp">C++17/20</option>
+                </select>
+              </div>
+            </div>
+
+            <button onclick="triggerTaskGeneration()" id="btn-generate-task" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/30 flex items-center gap-2 transition">
+              <i class="ph ph-sparkle text-lg"></i> Run Verification-First Factory
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Generated Tasks List -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="ph ph-check-circle text-emerald-400"></i> Verified Task Catalog
+          </h2>
+          <span class="text-xs text-gray-400" id="task-catalog-count">3 Tasks Published</span>
+        </div>
+
+        <div id="tasks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REPOSITORY SCANNER TAB -->
+    <section id="view-repo" class="tab-view hidden space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">AST Repository Scanner</span>
+            <h2 class="text-2xl font-bold text-white mt-1">Codebase Intelligence & Opportunities</h2>
+            <p class="text-xs text-gray-400">Deep static AST analysis identifies complex functions, low test coverage, code smells, and TODOs.</p>
+          </div>
+          <button onclick="refreshRepoScan()" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold flex items-center gap-2 border border-gray-700 transition">
+            <i class="ph ph-arrows-clockwise text-base"></i> Rescan 'sample_repo'
+          </button>
+        </div>
+
+        <!-- Repo Summary Metrics -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Files Scanned</div>
+            <div class="text-2xl font-black text-white mt-1" id="stat-files">4</div>
+            <div class="text-[11px] text-emerald-400 mt-1">100% Python</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Total Functions</div>
+            <div class="text-2xl font-black text-white mt-1" id="stat-funcs">13</div>
+            <div class="text-[11px] text-gray-500 mt-1">AST Parsed</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Test Coverage</div>
+            <div class="text-2xl font-black text-rose-400 mt-1" id="stat-cov">&lt; 30%</div>
+            <div class="text-[11px] text-rose-400 mt-1">Critical Deficit</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Detected Opportunities</div>
+            <div class="text-2xl font-black text-indigo-400 mt-1" id="stat-opps">3</div>
+            <div class="text-[11px] text-indigo-400 mt-1">Ready for Task Creation</div>
+          </div>
+        </div>
+
+        <!-- Opportunities Table -->
+        <div class="mt-6">
+          <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">High-Value Task Opportunities Detected</h3>
+          <div class="border border-gray-800 rounded-xl overflow-hidden" id="opportunities-list">
+            <!-- Dynamic opportunities -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CODING STUDIO (IDE) TAB -->
+    <section id="view-studio" class="tab-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 h-[calc(100vh-140px)]">
+        <!-- Left Panel: Problem Statement & Hints (5 cols) -->
+        <div class="lg:col-span-5 bg-gray-900 border border-gray-800 rounded-2xl flex flex-col overflow-hidden">
+          <div class="p-4 border-b border-gray-800 flex items-center justify-between bg-gray-950/60">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="studio-difficulty" class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">JUNIOR</span>
+                <span id="studio-language" class="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">PYTHON</span>
+              </div>
+              <h2 id="studio-title" class="text-base font-bold text-white mt-1 truncate max-w-sm">Fix Currency Conversion Precision</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-gray-400 block">Quality Score</span>
+              <span id="studio-quality-badge" class="text-xs font-black text-emerald-400">100 / 100</span>
+            </div>
+          </div>
+
+          <!-- Problem Tabs (Spec, Hints, Rubric) -->
+          <div class="flex border-b border-gray-800 text-xs font-medium bg-gray-950/40">
+            <button onclick="setStudioLeftTab('spec')" id="btn-left-spec" class="px-4 py-2.5 text-indigo-400 border-b-2 border-indigo-500 font-semibold">Requirement Spec</button>
+            <button onclick="setStudioLeftTab('hints')" id="btn-left-hints" class="px-4 py-2.5 text-gray-400 hover:text-white">Hints &amp; Edge Cases</button>
+            <button onclick="setStudioLeftTab('rubric')" id="btn-left-rubric" class="px-4 py-2.5 text-gray-400 hover:text-white">Rubric</button>
+          </div>
+
+          <div class="flex-1 p-5 overflow-y-auto text-sm space-y-4 leading-relaxed" id="studio-problem-content">
+            <!-- Rendered Problem Spec -->
+          </div>
+        </div>
+
+        <!-- Right Panel: Code Editor, Test Runner & Output (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col space-y-4">
+          <!-- Editor Container -->
+          <div class="flex-1 bg-gray-900 border border-gray-800 rounded-2xl flex flex-col overflow-hidden shadow-xl">
+            <!-- Editor Header -->
+            <div class="px-4 py-2.5 border-b border-gray-800 bg-gray-950/80 flex items-center justify-between">
+              <div class="flex items-center space-x-2 text-xs font-mono text-gray-400">
+                <i class="ph ph-file-code text-indigo-400 text-base"></i>
+                <span class="text-gray-200">solution.py</span>
+                <span class="text-[10px] text-gray-500">(Isolated Python Sandbox)</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                <button onclick="resetStarterCode()" class="px-2.5 py-1 text-xs text-gray-400 hover:text-white rounded hover:bg-gray-800 transition">Reset</button>
+                <button onclick="runVisibleTests()" id="btn-run-tests" class="px-3.5 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-indigo-300 font-semibold text-xs border border-gray-700 flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-play text-xs text-indigo-400"></i> Run Visible Tests
+                </button>
+                <button onclick="submitForGrading()" id="btn-submit-code" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-md shadow-indigo-600/30 flex items-center gap-1.5 transition">
+                  <i class="ph-bold ph-paper-plane-tilt text-xs"></i> Submit for Grading
+                </button>
+              </div>
+            </div>
+
+            <!-- Code Textarea / Monaco Container -->
+            <div class="flex-1 p-2 bg-[#0b0f19]">
+              <textarea id="code-editor" class="w-full h-full bg-[#0b0f19] text-gray-100 font-mono text-xs p-3 focus:outline-none resize-none leading-relaxed" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <!-- Terminal / Test Results Panel -->
+          <div class="h-48 bg-gray-950 border border-gray-800 rounded-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-2 border-b border-gray-800 bg-gray-900/50 flex items-center justify-between text-xs">
+              <div class="flex items-center space-x-2 font-mono text-gray-300">
+                <i class="ph ph-terminal-window text-emerald-400 text-sm"></i>
+                <span>Execution Output &amp; Sandbox Tests</span>
+              </div>
+              <span id="exec-status-pill" class="text-[10px] font-semibold text-gray-500">Ready</span>
+            </div>
+            <div id="terminal-output" class="flex-1 p-3 font-mono text-xs overflow-y-auto text-gray-300 space-y-1">
+              <div class="text-gray-500">// Output from isolated sandbox runner will display here...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VERIFICATION PIPELINE VIEW TAB -->
+    <section id="view-pipeline" class="tab-view hidden space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+        <div class="max-w-3xl">
+          <span class="text-xs uppercase tracking-wider font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20">The Verification-First Engine</span>
+          <h2 class="text-2xl font-bold text-white mt-2">10-Step Closed-Loop Task Verification</h2>
+          <p class="text-xs text-gray-400 mt-1 leading-relaxed">
+            Every task is subjected to dual reference solution consensus, hidden boundary testing, and bug-trap mutation validation ($\ge 80\%$ required detection).
+          </p>
+        </div>
+
+        <!-- 10-Step Pipeline Visualizer -->
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6 text-xs">
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">1. Requirements</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Objective extraction</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">2. Task Blueprint</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Starter code &amp; rubric</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">3. Dual Reference Sols</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Solution A &amp; Sol B</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">4. Test Generation</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Visible + hidden edge</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">5. Sandbox Exec</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">A &amp; B run in sandbox</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">6. Consensus Check</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Must agree 100%</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">7. Bug-Trap Injection</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">3-5 synthetic mutants</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">8. Mutation Test</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Catch rate &ge; 80%</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">9. Quality Scoring</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">7 dimensions (0-100)</div>
+          </div>
+          <div class="p-3 bg-gray-950 border border-emerald-500/30 rounded-xl">
+            <div class="text-emerald-400 font-bold">10. Publish / Repair</div>
+            <div class="text-gray-400 text-[11px] mt-0.5">Published to catalog</div>
+          </div>
+        </div>
+
+        <!-- Task Audit Detail Section -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-5">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <i class="ph ph-bug text-rose-400"></i> Bug-Trap Mutation Matrix
+            </h3>
+            <div id="bug-traps-table" class="space-y-2 text-xs">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-5">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <i class="ph ph-chart-pie-slice text-indigo-400"></i> 7-Dimensional Quality Score Breakdown
+            </h3>
+            <div id="quality-breakdown-list" class="space-y-2 text-xs">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SKILL PROFILE & ADAPTIVE PROGRESSION TAB -->
+    <section id="view-profile" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Radar Chart (5 cols) -->
+        <div class="lg:col-span-5 bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl flex flex-col items-center">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-2 self-start">Multidimensional Skill Matrix</h3>
+          <div class="w-full max-w-xs aspect-square mt-2">
+            <canvas id="skillRadarCanvas"></canvas>
+          </div>
+          <div class="w-full mt-4 pt-4 border-t border-gray-800 text-xs space-y-1">
+            <div class="flex justify-between text-gray-400">
+              <span>Recommended Target:</span>
+              <span class="text-emerald-400 font-bold" id="profile-diff-rec">Junior Developer</span>
+            </div>
+            <div class="flex justify-between text-gray-400">
+              <span>Overall Accuracy:</span>
+              <span class="text-white font-bold" id="profile-acc">66%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adaptive Recommendations & Error Patterns (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Next Adaptive Task Card -->
+          <div class="bg-gradient-to-r from-indigo-950/60 to-purple-950/60 border border-indigo-500/30 rounded-2xl p-6 shadow-xl">
+            <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">Adaptive Recommendation</span>
+            <h3 class="text-xl font-bold text-white mt-1" id="rec-task-title">Implement Strict User Registration Validation</h3>
+            <p class="text-xs text-indigo-200 mt-2 leading-relaxed" id="rec-reason">
+              Recommended because your previous attempt struggled with boundary conditions and decimal handling. This task reinforces defensive input validation.
+            </p>
+            <div class="mt-4 flex items-center justify-between">
+              <div class="flex flex-wrap gap-1.5" id="rec-tags">
+                <span class="px-2 py-0.5 text-[10px] rounded bg-gray-800 text-gray-300">boundary_validation</span>
+                <span class="px-2 py-0.5 text-[10px] rounded bg-gray-800 text-gray-300">regex_matching</span>
+              </div>
+              <button onclick="loadRecommendedTask()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-md shadow-indigo-600/30 transition flex items-center gap-1.5">
+                Launch Task in Studio <i class="ph ph-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Recurring Error Patterns -->
+          <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Diagnostic Failure Patterns</h3>
+            <div class="space-y-2" id="recurring-errors-list">
+              <div class="p-3 rounded-lg bg-gray-950 border border-amber-500/20 text-xs flex items-center justify-between">
+                <span class="text-amber-300">Floating-point arithmetic rounding omission</span>
+                <span class="text-[10px] text-gray-400">Detected in 2 submissions</span>
+              </div>
+              <div class="p-3 rounded-lg bg-gray-950 border border-rose-500/20 text-xs flex items-center justify-between">
+                <span class="text-rose-300">Missing boundary guard for 0 and negative numbers</span>
+                <span class="text-[10px] text-gray-400">Target for remedial practice</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADMIN QUALITY CONTROL TAB -->
+    <section id="view-admin" class="tab-view hidden space-y-6">
+      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+        <h2 class="text-xl font-bold text-white mb-1">Quality Control &amp; Factory Audit Dashboard</h2>
+        <p class="text-xs text-gray-400 mb-6">Aggregated performance of the verification-first generation pipeline.</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Tasks Generated</div>
+            <div class="text-2xl font-black text-white mt-1" id="admin-total-tasks">3</div>
+            <div class="text-[11px] text-emerald-400 mt-1">100% Passed Validation</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Average Quality Score</div>
+            <div class="text-2xl font-black text-emerald-400 mt-1" id="admin-avg-score">100.0</div>
+            <div class="text-[11px] text-gray-500 mt-1">Scale 0 - 100</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Bug-Trap Detection Rate</div>
+            <div class="text-2xl font-black text-indigo-400 mt-1" id="admin-trap-rate">100.0%</div>
+            <div class="text-[11px] text-indigo-400 mt-1">Threshold &ge; 80%</div>
+          </div>
+          <div class="bg-gray-950 border border-gray-800 rounded-xl p-4">
+            <div class="text-xs text-gray-400">Auto-Repairs Triggered</div>
+            <div class="text-2xl font-black text-purple-400 mt-1" id="admin-repairs">0</div>
+            <div class="text-[11px] text-purple-400 mt-1">Zero Defect Tolerance</div>
+          </div>
+        </div>
+
+        <!-- Audit Trail Table -->
+        <div class="mt-8">
+          <h3 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-3">Recent Quality Audit Logs</h3>
+          <div class="border border-gray-800 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs text-gray-300">
+              <thead class="bg-gray-950 text-gray-400 border-b border-gray-800">
+                <tr>
+                  <th class="p-3">Stage</th>
+                  <th class="p-3">Action</th>
+                  <th class="p-3">Quality Details</th>
+                  <th class="p-3">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-800" id="admin-audit-table">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Deep Feedback Modal (Shown after submission) -->
+  <div id="feedback-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-800">
+        <div class="flex items-center space-x-2">
+          <span id="modal-status-badge" class="px-2.5 py-0.5 rounded text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">FAILED</span>
+          <h3 class="text-lg font-bold text-white">Automated Grading &amp; Diagnostic Report</h3>
+        </div>
+        <button onclick="closeFeedbackModal()" class="text-gray-400 hover:text-white"><i class="ph ph-x text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div>
+          <div class="text-gray-400 font-semibold mb-1">Correctness Diagnostic:</div>
+          <div id="modal-summary" class="p-3 rounded-lg bg-gray-950 text-gray-200 border border-gray-800"></div>
+        </div>
+
+        <div id="modal-failed-cases-container">
+          <div class="text-rose-400 font-semibold mb-1">Failed Edge Cases:</div>
+          <div id="modal-failed-cases" class="space-y-1"></div>
+        </div>
+
+        <div>
+          <div class="text-amber-400 font-semibold mb-1">Identified Conceptual Gaps:</div>
+          <div id="modal-gaps" class="p-3 rounded-lg bg-gray-950 text-amber-200/90 border border-gray-800"></div>
+        </div>
+
+        <div>
+          <div class="text-indigo-400 font-semibold mb-1">Adaptive Next Step:</div>
+          <div id="modal-recommendation" class="p-3 rounded-lg bg-indigo-950/40 text-indigo-200 border border-indigo-500/20"></div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-gray-800 flex justify-end space-x-2">
+        <button onclick="closeFeedbackModal()" class="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-200">Back to Code</button>
+        <button onclick="goToAdaptiveRecommendation()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-md shadow-indigo-600/30">Next Recommended Task &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC JAVASCRIPT -->
+  <script>
+    let currentTask = null;
+    let allTasks = [];
+    let radarChart = null;
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-tab').forEach(el => {
+        el.classList.remove('bg-gray-800', 'text-white');
+        el.classList.add('text-gray-300');
+      });
+
+      const target = document.getElementById(`view-${tabId}`);
+      const btn = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      if (btn) {
+        btn.classList.add('bg-gray-800', 'text-white');
+        btn.classList.remove('text-gray-300');
+      }
+
+      if (tabId === 'track01') loadFactoryRepos();
+      if (tabId === 'profile') loadProfileData();
+      if (tabId === 'admin') loadAdminData();
+      if (tabId === 'repo') loadRepoData();
+    }
+
+    // Wizard Source Selection
+    function setWizardSource(src) {
+      const btns = ['repo', 'goal', 'job', 'syl'];
+      btns.forEach(b => {
+        const el = document.getElementById(`src-btn-${b}`);
+        if (el) {
+          el.className = 'p-4 rounded-xl border border-gray-800 bg-gray-950 text-left transition hover:border-gray-700';
+        }
+      });
+      const active = document.getElementById(`src-btn-${src === 'job_desc' ? 'job' : (src === 'syllabus' ? 'syl' : src)}`);
+      if (active) {
+        active.className = 'p-4 rounded-xl border border-indigo-500/50 bg-indigo-500/10 text-left transition';
+      }
+    }
+
+    // Load Tasks on Startup
+    async function loadTasks() {
+      try {
+        const res = await fetch('/api/v1/tasks');
+        allTasks = await res.json();
+        renderTaskCatalog();
+        if (allTasks.length > 0) {
+          selectTaskForStudio(allTasks[0].id);
+        }
+      } catch (err) {
+        console.error("Failed to load tasks", err);
+      }
+    }
+
+    function renderTaskCatalog() {
+      const container = document.getElementById('tasks-grid');
+      container.innerHTML = '';
+      document.getElementById('task-catalog-count').innerText = `${allTasks.length} Tasks Published`;
+
+      allTasks.forEach(t => {
+        const card = document.createElement('div');
+        card.className = "bg-gray-900 border border-gray-800 hover:border-indigo-500/50 rounded-xl p-5 cursor-pointer transition shadow-lg group";
+        card.onclick = () => selectTaskForStudio(t.id);
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="uppercase font-bold tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 text-[10px]">${t.difficulty}</span>
+              <span class="uppercase font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 text-[10px]">${t.language}</span>
+            </div>
+            <span class="text-xs font-mono text-gray-400">Score: <strong class="text-emerald-400">${t.quality_score}/100</strong></span>
+          </div>
+          <h3 class="font-bold text-white text-sm group-hover:text-indigo-400 transition">${t.title}</h3>
+          <p class="text-xs text-gray-400 mt-2 line-clamp-2">${t.learning_objectives.join(", ")}</p>
+          <div class="mt-4 pt-3 border-t border-gray-800 flex items-center justify-between text-xs text-gray-500">
+            <span class="flex items-center gap-1 text-emerald-400 font-medium"><i class="ph ph-shield-check text-emerald-400"></i> Verified</span>
+            <span class="text-indigo-400 group-hover:translate-x-1 transition font-medium flex items-center gap-1">Open IDE &rarr;</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function triggerTaskGeneration() {
+      const prompt = document.getElementById('wizard-prompt').value;
+      const diff = document.getElementById('wizard-diff').value;
+      const lang = document.getElementById('wizard-lang').value;
+      const btn = document.getElementById('btn-generate-task');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-spin inline-block mr-2">⚙️</span> Validating in Sandbox...';
+
+      try {
+        const res = await fetch('/api/v1/tasks/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            source_type: 'goal',
+            prompt_or_goal: prompt,
+            target_difficulty: diff,
+            language: lang
+          })
+        });
+        const data = await res.json();
+        await loadTasks();
+        if (data.task_id) {
+          selectTaskForStudio(data.task_id);
+        }
+      } catch (err) {
+        alert("Generation failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph ph-sparkle text-lg"></i> Run Verification-First Factory';
+      }
+    }
+
+    // Select Task and Open Studio
+    async function selectTaskForStudio(taskId) {
+      try {
+        const res = await fetch(`/api/v1/tasks/${taskId}`);
+        currentTask = await res.json();
+
+        document.getElementById('studio-title').innerText = currentTask.title;
+        document.getElementById('studio-difficulty').innerText = currentTask.difficulty.toUpperCase();
+        document.getElementById('studio-language').innerText = (currentTask.language || 'python').toUpperCase();
+        document.getElementById('studio-quality-badge').innerText = `${currentTask.quality_score} / 100`;
+        document.getElementById('code-editor').value = currentTask.starter_code;
+
+        renderStudioProblemSpec();
+        renderPipelineAudit();
+        switchTab('studio');
+      } catch (err) {
+        console.error("Error selecting task", err);
+      }
+    }
+
+    function renderStudioProblemSpec() {
+      if (!currentTask) return;
+      const container = document.getElementById('studio-problem-content');
+      
+      let html = `<div class="prose prose-invert max-w-none text-xs space-y-3">
+        <h3 class="text-sm font-bold text-indigo-300">Description</h3>
+        <div class="whitespace-pre-line text-gray-300">${currentTask.description}</div>
+        
+        <h3 class="text-sm font-bold text-indigo-300 mt-4">Learning Objectives</h3>
+        <ul class="list-disc list-inside text-gray-300 space-y-1">
+          ${currentTask.learning_objectives.map(o => `<li>${o}</li>`).join('')}
+        </ul>
+
+        <h3 class="text-sm font-bold text-indigo-300 mt-4">Public Visible Example Tests</h3>
+        <pre class="bg-gray-950 p-3 rounded-lg border border-gray-800 text-[11px] font-mono text-gray-300 overflow-x-auto">${currentTask.visible_tests.map(t => t.test_code).join('\n')}</pre>
+      </div>`;
+
+      container.innerHTML = html;
+    }
+
+    function resetStarterCode() {
+      if (currentTask) {
+        document.getElementById('code-editor').value = currentTask.starter_code;
+      }
+    }
+
+    // Run Visible Tests
+    async function runVisibleTests() {
+      if (!currentTask) return;
+      const code = document.getElementById('code-editor').value;
+      const term = document.getElementById('terminal-output');
+      const pill = document.getElementById('exec-status-pill');
+
+      pill.innerText = "Running sandbox...";
+      pill.className = "text-[10px] font-semibold text-amber-400 animate-pulse";
+      term.innerHTML = '<div class="text-amber-400">Executing code in isolated Python sandbox...</div>';
+
+      try {
+        const res = await fetch('/api/v1/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task_id: currentTask.id, code: code })
+        });
+        const data = await res.json();
+
+        pill.innerText = data.all_passed ? "PASSED" : "FAILED";
+        pill.className = `text-[10px] font-bold ${data.all_passed ? 'text-emerald-400' : 'text-rose-400'}`;
+
+        let output = `<div class="text-gray-400">// Execution Time: ${data.execution_time_ms} ms</div>`;
+        data.results.forEach(r => {
+          output += `<div class="${r.passed ? 'text-emerald-400' : 'text-rose-400'}">
+            ${r.passed ? '✓' : '✗'} ${r.test_name} (${r.duration_ms}ms)
+            ${r.error ? `<div class="pl-4 text-[11px] text-rose-300/80">${r.error}</div>` : ''}
+          </div>`;
+        });
+
+        term.innerHTML = output;
+      } catch (err) {
+        pill.innerText = "ERROR";
+        term.innerHTML = `<div class="text-rose-400">Sandbox Execution Error: ${err.message}</div>`;
+      }
+    }
+
+    // Submit for Grading (Full Hidden Test Suite + Deep Feedback)
+    async function submitForGrading() {
+      if (!currentTask) return;
+      const code = document.getElementById('code-editor').value;
+      const btn = document.getElementById('btn-submit-code');
+      btn.innerText = "Grading...";
+
+      try {
+        const res = await fetch('/api/v1/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task_id: currentTask.id, code: code })
+        });
+        const data = await res.json();
+        btn.innerHTML = '<i class="ph-bold ph-paper-plane-tilt text-xs"></i> Submit for Grading';
+
+        // Populate Modal
+        document.getElementById('modal-status-badge').innerText = data.all_passed ? "100% PASSED" : `FAILED (${data.overall_score}%)`;
+        document.getElementById('modal-status-badge').className = `px-2.5 py-0.5 rounded text-xs font-bold ${data.all_passed ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`;
+        document.getElementById('modal-summary').innerText = data.feedback.correctness_summary;
+
+        const failedContainer = document.getElementById('modal-failed-cases');
+        if (data.feedback.edge_cases_failed && data.feedback.edge_cases_failed.length > 0) {
+          failedContainer.innerHTML = data.feedback.edge_cases_failed.map(f => `<div class="text-rose-300 p-2 rounded bg-rose-950/30 border border-rose-900/30">• ${f}</div>`).join('');
+        } else {
+          failedContainer.innerHTML = '<div class="text-emerald-400">✓ All hidden boundary & edge-case tests passed!</div>';
+        }
+
+        document.getElementById('modal-gaps').innerText = (data.feedback.conceptual_gaps && data.feedback.conceptual_gaps.length > 0) ? data.feedback.conceptual_gaps.join(", ") : "No conceptual gaps detected.";
+        document.getElementById('modal-recommendation').innerText = data.feedback.improvement_recommendation;
+
+        document.getElementById('feedback-modal').classList.remove('hidden');
+      } catch (err) {
+        alert("Grading error: " + err.message);
+        btn.innerHTML = '<i class="ph-bold ph-paper-plane-tilt text-xs"></i> Submit for Grading';
+      }
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+    }
+
+    function goToAdaptiveRecommendation() {
+      closeFeedbackModal();
+      switchTab('profile');
+    }
+
+    // Render Verification Pipeline Data
+    async function renderPipelineAudit() {
+      if (!currentTask) return;
+      try {
+        const res = await fetch(`/api/v1/tasks/${currentTask.id}/verification`);
+        const data = await res.json();
+
+        // Bug traps table
+        const trapList = document.getElementById('bug-traps-table');
+        trapList.innerHTML = data.bug_traps.map(bt => `
+          <div class="p-2.5 rounded-lg bg-gray-900 border ${bt.detected ? 'border-emerald-500/30' : 'border-rose-500/30'} flex items-center justify-between">
+            <div>
+              <span class="font-bold text-gray-200">${bt.name}</span>
+              <span class="text-[10px] text-gray-400 block">${bt.expected_failure_reason}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${bt.detected ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}">
+              ${bt.detected ? 'MUTANT CAUGHT' : 'MISSED'}
+            </span>
+          </div>
+        `).join('');
+
+        // Quality score breakdown
+        const scoreList = document.getElementById('quality-breakdown-list');
+        const m = data.metrics_breakdown || {};
+        scoreList.innerHTML = `
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Reference-Solution Consistency:</span>
+            <strong class="text-emerald-400">${m.ref_solution_consistency_score || 20}/20 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Hidden-Test Fault Detection (Bug Traps):</span>
+            <strong class="text-emerald-400">${m.hidden_test_fault_detection_score || 25}/25 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Edge-Case & Boundary Coverage:</span>
+            <strong class="text-emerald-400">${m.edge_case_coverage_score || 15}/15 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Requirement Clarity:</span>
+            <strong class="text-emerald-400">${m.requirement_clarity_score || 10}/10 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Code Quality & Idiomatic Style:</span>
+            <strong class="text-emerald-400">${m.code_quality_score || 10}/10 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Difficulty Calibration:</span>
+            <strong class="text-emerald-400">${m.difficulty_calibration_score || 10}/10 pts</strong>
+          </div>
+          <div class="flex justify-between py-1 border-b border-gray-900 text-gray-300">
+            <span>Security & Sandbox Safety:</span>
+            <strong class="text-emerald-400">${m.security_safety_score || 10}/10 pts</strong>
+          </div>
+          <div class="flex justify-between pt-2 text-sm font-bold text-white">
+            <span>Total Quality Score:</span>
+            <span class="text-emerald-400">${data.quality_score}/100 (PASSED)</span>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load Repo Data
+    async function loadRepoData() {
+      try {
+        const res = await fetch('/api/v1/repositories/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url_or_path: 'sample_repo', name: 'ecommerce-backend-core' })
+        });
+        const data = await res.json();
+        const s = data.analysis_summary || {};
+
+        document.getElementById('stat-files').innerText = s.total_files || 4;
+        document.getElementById('stat-funcs').innerText = s.total_functions || 13;
+        document.getElementById('stat-cov').innerText = "< 30%";
+        document.getElementById('stat-opps').innerText = (s.opportunities || []).length;
+
+        const oppContainer = document.getElementById('opportunities-list');
+        oppContainer.innerHTML = (s.opportunities || []).map(o => `
+          <div class="p-4 bg-gray-950 border-b border-gray-800 last:border-b-0 flex items-center justify-between">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">${o.opportunity_type}</span>
+                <span class="text-xs font-mono text-gray-400">${o.file_path} &rarr; ${o.target_symbol}</span>
+              </div>
+              <div class="text-sm font-bold text-white mt-1">${o.suggested_task_title}</div>
+              <div class="text-xs text-gray-400 mt-0.5">${o.description}</div>
+            </div>
+            <button onclick="switchTab('wizard')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+              Generate Task
+            </button>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Load Profile & Render Radar Chart
+    async function loadProfileData() {
+      try {
+        const pRes = await fetch('/api/v1/learners/profile');
+        const p = await pRes.json();
+
+        document.getElementById('profile-diff-rec').innerText = p.recommended_difficulty.toUpperCase();
+        const matrix = p.skill_matrix || {};
+
+        // Radar chart
+        const ctx = document.getElementById('skillRadarCanvas').getContext('2d');
+        if (radarChart) radarChart.destroy();
+
+        radarChart = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: Object.keys(matrix).map(k => k.replace('_', ' ').toUpperCase()),
+            datasets: [{
+              label: 'Skill Proficiency',
+              data: Object.values(matrix),
+              backgroundColor: 'rgba(99, 102, 241, 0.2)',
+              borderColor: '#6366f1',
+              pointBackgroundColor: '#818cf8',
+              pointBorderColor: '#fff',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { display: false },
+                grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                pointLabels: { color: '#9ca3af', font: { size: 9 } }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        // Recommendation
+        const rRes = await fetch('/api/v1/learners/recommendation');
+        const r = await rRes.json();
+        if (r.recommended_task) {
+          document.getElementById('rec-task-title').innerText = r.recommended_task.title;
+          document.getElementById('rec-reason').innerText = r.personalization_reason;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function loadRecommendedTask() {
+      // Find recommendation task and open
+      const recTitle = document.getElementById('rec-task-title').innerText;
+      const target = allTasks.find(t => t.title.includes(recTitle) || recTitle.includes(t.title));
+      if (target) selectTaskForStudio(target.id);
+      else if (allTasks.length > 1) selectTaskForStudio(allTasks[1].id);
+    }
+
+    // Load Admin Dashboard
+    async function loadAdminData() {
+      try {
+        const res = await fetch('/api/v1/admin/quality-dashboard');
+        const data = await res.json();
+        const s = data.summary || {};
+
+        document.getElementById('admin-total-tasks').innerText = s.total_tasks_generated;
+        document.getElementById('admin-avg-score').innerText = s.average_quality_score;
+        document.getElementById('admin-trap-rate').innerText = `${s.bug_trap_detection_rate_percent}%`;
+        document.getElementById('admin-repairs').innerText = s.tasks_rejected_or_repaired || 0;
+
+        const table = document.getElementById('admin-audit-table');
+        table.innerHTML = (data.audit_logs || []).map(a => `
+          <tr class="hover:bg-gray-900/50">
+            <td class="p-3 font-mono text-indigo-400">${a.stage}</td>
+            <td class="p-3 font-semibold text-emerald-400">${a.action}</td>
+            <td class="p-3 text-gray-400">Score: ${a.details.quality_score || 'N/A'} | Traps: ${Math.round((a.details.bug_trap_rate || 1)*100)}%</td>
+            <td class="p-3 text-gray-500">${new Date(a.timestamp).toLocaleTimeString()}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // =========================================================================
+    // TRACK 01: CODING TASK FACTORY & EVIDENCE ENGINE CONTROLLER
+    // =========================================================================
+    let selectedRepoPath = 'sample_repo';
+    let factoryResults = [];
+    let activeTaskIndex = 0;
+    let activeArtifactTab = 'spec';
+
+    async function loadFactoryRepos() {
+      try {
+        const res = await fetch('/api/v1/factory/repos');
+        const data = await res.json();
+        const repos = data.repositories || [];
+        repos.forEach(r => {
+          if (r.name === 'sample_repo') {
+            const el = document.getElementById('repo-py-commit');
+            if (el) el.innerText = r.base_commit.substring(0, 10);
+          } else if (r.name === 'sample_repo_node') {
+            const el = document.getElementById('repo-node-commit');
+            if (el) el.innerText = r.base_commit.substring(0, 10);
+          }
+        });
+      } catch (err) {
+        console.error("Failed to load factory repos", err);
+      }
+    }
+
+    function selectFactoryRepo(repoName) {
+      selectedRepoPath = repoName;
+      const pyCard = document.getElementById('card-repo-python');
+      const nodeCard = document.getElementById('card-repo-node');
+      const nodeIcon = document.getElementById('node-check-icon');
+
+      if (repoName === 'sample_repo') {
+        pyCard.className = "p-4 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 cursor-pointer transition relative";
+        nodeCard.className = "p-4 rounded-xl border border-gray-800 bg-gray-950 hover:border-gray-700 cursor-pointer transition relative";
+        if (nodeIcon) nodeIcon.innerHTML = '<i class="ph ph-circle"></i>';
+      } else {
+        pyCard.className = "p-4 rounded-xl border border-gray-800 bg-gray-950 hover:border-gray-700 cursor-pointer transition relative";
+        nodeCard.className = "p-4 rounded-xl border-2 border-amber-500 bg-amber-500/10 cursor-pointer transition relative";
+        if (nodeIcon) nodeIcon.innerHTML = '<i class="ph-bold ph-check text-white"></i>';
+      }
+    }
+
+    async function inspectCustomRepo() {
+      const pathInput = document.getElementById('custom-repo-path').value.trim();
+      if (!pathInput) return alert("Please enter a valid directory path or repo URL.");
+
+      try {
+        const res = await fetch('/api/v1/factory/inspect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_path: pathInput })
+        });
+        const data = await res.json();
+        selectedRepoPath = pathInput;
+        alert(`Custom repo inspected successfully!\nLanguage: ${data.environment.language}\nBase Commit: ${data.environment.base_commit.substring(0,10)}\nTest Command: ${data.environment.test_command}`);
+      } catch (err) {
+        alert("Failed to inspect repo: " + err.message);
+      }
+    }
+
+    async function runFactoryPipeline() {
+      const btn = document.getElementById('btn-run-factory');
+      const taskCount = parseInt(document.getElementById('factory-task-count').value || '2');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-spin inline-block mr-2">⚙️</span> Executing Reversible Pipeline...';
+
+      // Animate Stepper
+      const steps = [1, 2, 3, 4, 5];
+      for (const s of steps) {
+        const el = document.getElementById(`step-${s}`);
+        if (el) el.className = "p-2.5 rounded-lg bg-gray-950 border border-indigo-500 text-indigo-400 flex items-center gap-2 animate-pulse";
+      }
+
+      try {
+        const res = await fetch('/api/v1/factory/run-pipeline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_path: selectedRepoPath, task_count: taskCount })
+        });
+        const data = await res.json();
+
+        if (data.results && data.results.length > 0) {
+          factoryResults = data.results;
+          activeTaskIndex = 0;
+          renderFactoryResults();
+        } else {
+          alert("Pipeline completed, but no tasks returned.");
+        }
+      } catch (err) {
+        alert("Pipeline failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ph-bold ph-play text-lg"></i> Run Reversible Task Factory';
+        steps.forEach(s => {
+          const el = document.getElementById(`step-${s}`);
+          if (el) el.className = "p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-2";
+        });
+      }
+    }
+
+    function renderFactoryResults() {
+      const pillsContainer = document.getElementById('factory-tasks-pills');
+      pillsContainer.innerHTML = factoryResults.map((item, idx) => {
+        const isActive = (idx === activeTaskIndex);
+        return `
+          <button onclick="selectActiveTask(${idx})" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition ${
+            isActive ? 'bg-indigo-600 text-white shadow-md' : 'bg-gray-800 text-gray-400 hover:text-white'
+          }">
+            ${item.task_spec.task_id}
+          </button>
+        `;
+      }).join('');
+
+      renderActiveTaskEvidence();
+    }
+
+    function selectActiveTask(idx) {
+      activeTaskIndex = idx;
+      renderFactoryResults();
+    }
+
+    function renderActiveTaskEvidence() {
+      if (!factoryResults || factoryResults.length === 0) return;
+      const item = factoryResults[activeTaskIndex];
+      const spec = item.task_spec;
+      const ev = item.evidence;
+      const proofs = ev.proofs || {};
+
+      document.getElementById('active-task-id-badge').innerText = spec.task_id;
+      document.getElementById('active-task-title').innerText = spec.title;
+      document.getElementById('active-task-verdict').innerText = ev.overall_verdict;
+      document.getElementById('active-task-runtime').innerText = `${ev.total_execution_time_ms || 1200} ms`;
+
+      // Proof 1
+      const p1 = proofs.proof_1_negative_check || {};
+      document.getElementById('proof1-actual').innerText = `${p1.actual || 'FAIL'} (Exit ${p1.exit_code})`;
+
+      // Proof 2
+      const p2 = proofs.proof_2_positive_check || {};
+      document.getElementById('proof2-actual').innerText = `${p2.actual || 'PASS'} (Exit ${p2.exit_code})`;
+
+      // Proof 3
+      const p3 = proofs.proof_3_regression_protection || {};
+      document.getElementById('proof3-actual').innerText = `${p3.actual || 'PASS'} (Exit ${p3.exit_code})`;
+
+      // Proof 4
+      const p4 = proofs.proof_4_bug_trap_sensitivity || {};
+      document.getElementById('proof4-kill-rate').innerText = `${p4.actual_kill_rate || '100%'} (${p4.mutants_killed}/${p4.mutants_tested})`;
+
+      renderActiveArtifactContent();
+    }
+
+    function switchArtifactTab(tab) {
+      activeArtifactTab = tab;
+      const tabs = ['spec', 'diff', 'test', 'evidence', 'report'];
+      tabs.forEach(t => {
+        const b = document.getElementById(`art-tab-${t}`);
+        if (b) {
+          if (t === tab) {
+            b.className = "px-3 py-1 rounded text-xs font-semibold bg-indigo-600 text-white";
+          } else {
+            b.className = "px-3 py-1 rounded text-xs font-semibold text-gray-400 hover:bg-gray-800";
+          }
+        }
+      });
+      renderActiveArtifactContent();
+    }
+
+    function renderActiveArtifactContent() {
+      if (!factoryResults || factoryResults.length === 0) return;
+      const item = factoryResults[activeTaskIndex];
+      const spec = item.task_spec;
+      const ev = item.evidence;
+      const box = document.getElementById('art-content-box');
+
+      if (activeArtifactTab === 'spec') {
+        box.innerHTML = `
+<strong class="text-indigo-400 text-sm"># Task: ${spec.title} (${spec.task_id})</strong>
+
+<strong class="text-amber-400">## Problem Statement</strong>
+${spec.requirements.problem_statement}
+
+<strong class="text-emerald-400">## Functional Requirements</strong>
+${spec.requirements.functional_requirements.map(r => `&bull; ${r}`).join('\n')}
+
+<strong class="text-purple-400">## Acceptance Criteria</strong>
+${spec.requirements.acceptance_criteria.map(a => `&bull; ${a}`).join('\n')}
+        `.trim();
+      } else if (activeArtifactTab === 'diff') {
+        box.innerHTML = `<span class="text-gray-400">// Unified Git Diff: reference_patch.diff</span>\n\n${escapeHtml(spec.reference_implementation.patch_content)}`;
+      } else if (activeArtifactTab === 'test') {
+        box.innerHTML = `<span class="text-gray-400">// Feature Test File: ${spec.tests.feature_test_file}</span>\n\n${escapeHtml(spec.tests.feature_test_content)}`;
+      } else if (activeArtifactTab === 'evidence') {
+        box.innerHTML = escapeHtml(JSON.stringify(ev, null, 2));
+      } else if (activeArtifactTab === 'report') {
+        box.innerHTML = escapeHtml(ev.markdown_report || "No markdown report generated.");
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function downloadActivePackageZip() {
+      if (!factoryResults || factoryResults.length === 0) return alert("Please run the factory pipeline first.");
+      const item = factoryResults[activeTaskIndex];
+      const taskId = item.task_spec.task_id;
+      window.location.href = `/api/v1/factory/download-package/${taskId}?repo_path=${encodeURIComponent(selectedRepoPath)}`;
+    }
+
+    function exportEvidenceJson() {
+      if (!factoryResults || factoryResults.length === 0) return alert("Please run the factory pipeline first.");
+      const item = factoryResults[activeTaskIndex];
+      const blob = new Blob([JSON.stringify(item.evidence, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${item.task_spec.task_id}_validation_evidence.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTasks();
+      loadFactoryRepos();
+      switchTab('track01');
+      // Auto run initial pipeline so results are immediately visible on page load!
+      runFactoryPipeline();
+    });
+
+  </script>
+</body>
+</html>

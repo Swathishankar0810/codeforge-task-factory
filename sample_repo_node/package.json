@@ -1,0 +1,12 @@
+{
+  "name": "sample-inventory-node",
+  "version": "1.0.0",
+  "description": "Sample Node.js inventory management service for CodeForge multi-repo evaluation",
+  "main": "src/inventory_service.js",
+  "scripts": {
+    "test": "node --test tests/test_inventory.js"
+  },
+  "keywords": ["inventory", "microservice", "eval"],
+  "author": "CodeForge Team",
+  "license": "MIT"
+}

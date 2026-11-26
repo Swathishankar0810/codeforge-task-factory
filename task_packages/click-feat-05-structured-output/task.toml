@@ -1,0 +1,20 @@
+[task]
+id = "click-feat-05-structured-output"
+repo = "pallets/click"
+base_commit = "874ca2bc1c30d93a4ac6e36a15ed685eafe89097"
+language = "python"
+test_framework = "pytest"
+
+[environment]
+dockerfile = "environment/Dockerfile"
+
+[evaluation]
+fail_to_pass = "tests/fail_to_pass.json"
+pass_to_pass = "tests/pass_to_pass.json"
+
+[metadata]
+track = "Track 1: Coding Task Factory"
+author = "CodeForge AI Task Factory"
+license = "BSD-3-Clause"
+variation_type = "Output Pipeline & Format Negotiation"
+difficulty = "intermediate"

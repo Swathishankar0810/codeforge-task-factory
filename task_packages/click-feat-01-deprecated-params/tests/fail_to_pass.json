@@ -1,0 +1,5 @@
+[
+  "tests/test_feature.py::test_deprecated_option_emits_warning",
+  "tests/test_feature.py::test_deprecated_option_with_custom_reason",
+  "tests/test_feature.py::test_deprecated_option_appends_to_help"
+]

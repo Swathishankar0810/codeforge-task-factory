@@ -1,0 +1,47 @@
+diff --git a/src/click/core.py b/src/click/core.py
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1760,6 +1760,7 @@
+         self.commands: t.Dict[str, Command] = {}
++        self._aliases: t.Dict[str, str] = {}
+ 
+     def add_command(
+         self,
+         cmd: Command,
+         name: t.Optional[str] = None,
++        aliases: t.Optional[t.List[str]] = None,
+     ) -> None:
+         """Registers another :class:`Command` with this group."""
+         name = name or cmd.name
+         if name is None:
+             raise TypeError("Command has no name.")
+         _check_multicommand(self, name, cmd, register=True)
+         self.commands[name] = cmd
++        if aliases:
++            for alias in aliases:
++                self._aliases[alias] = name
+ 
+     def command(
+         self,
+         *args: t.Any,
+         **kwargs: t.Any,
++        aliases: t.Optional[t.List[str]] = None,
+     ) -> t.Callable[[t.Callable[..., t.Any]], Command]:
+         """A shortcut decorator for declaring and attaching a command to
+         the group.
+         """
+         from .decorators import command
+ 
+         def decorator(f: t.Callable[..., t.Any]) -> Command:
+             cmd: Command = command(*args, **kwargs)(f)
+-            self.add_command(cmd)
++            self.add_command(cmd, aliases=aliases)
+             return cmd
+ 
+         return decorator
+ 
+     def get_command(self, ctx: Context, cmd_name: str) -> t.Optional[Command]:
+         """Given a context and a command name, this looks up the command."""
++        if cmd_name in self._aliases:
++            cmd_name = self._aliases[cmd_name]
+         return self.commands.get(cmd_name)
