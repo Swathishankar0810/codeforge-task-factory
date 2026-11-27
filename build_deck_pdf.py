@@ -1,30 +1,34 @@
 """
 Generates the publication-quality, 10-slide Solution Deck PDF for
 Innodata AI Hackathon - Track 1: Coding Task Factory.
+Light, clean, high-contrast presentation theme.
 """
 import os
 import sys
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.pdfgen import canvas
 
 PAGE_WIDTH, PAGE_HEIGHT = landscape(A4)
 
-# Color Palette
-BG_COLOR = colors.HexColor("#0d1117")
-CARD_BG = colors.HexColor("#161b22")
-BORDER_COLOR = colors.HexColor("#30363d")
-TEXT_PRIMARY = colors.HexColor("#e6edf3")
-TEXT_MUTED = colors.HexColor("#8b949e")
-ACCENT_BLUE = colors.HexColor("#58a6ff")
-ACCENT_GREEN = colors.HexColor("#3fb950")
-ACCENT_AMBER = colors.HexColor("#f0883e")
-ACCENT_RED = colors.HexColor("#f85149")
-CARD_HEADER_BG = colors.HexColor("#21262d")
+# Professional High-Contrast Palette
+TEXT_PRIMARY = colors.HexColor("#0f172a")      # Slate 900
+TEXT_MUTED = colors.HexColor("#64748b")        # Slate 500
+HEADER_NAVY = colors.HexColor("#1e3a8a")       # Blue 900
+ACCENT_BLUE = colors.HexColor("#2563eb")       # Blue 600
+ACCENT_GREEN = colors.HexColor("#16a34a")      # Green 600
+ACCENT_AMBER = colors.HexColor("#d97706")      # Amber 600
+ACCENT_RED = colors.HexColor("#dc2626")        # Red 600
+CARD_BG = colors.HexColor("#f8fafc")           # Slate 50
+CARD_BORDER = colors.HexColor("#cbd5e1")       # Slate 300
+TABLE_HEADER_BG = colors.HexColor("#1e293b")   # Slate 800
+TABLE_ALT_BG = colors.HexColor("#f1f5f9")      # Slate 100
+CODE_BG = colors.HexColor("#f1f5f9")
+CODE_TEXT = colors.HexColor("#0369a1")         # Sky 700
 
 class NumberedCanvas(canvas.Canvas):
     def __init__(self, *args, **kwargs):
@@ -39,27 +43,34 @@ class NumberedCanvas(canvas.Canvas):
         num_pages = len(self._saved_page_states)
         for state in self._saved_page_states:
             self.__dict__.update(state)
-            self.draw_slide_decorations(num_pages)
+            self.draw_decorations(num_pages)
             super().showPage()
         super().save()
 
-    def draw_slide_decorations(self, total_pages):
+    def draw_decorations(self, total_pages):
         self.saveState()
-        # Draw background
-        self.setFillColor(BG_COLOR)
-        self.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, fill=True, stroke=False)
-
-        # Draw top accent bar
+        # Top banner accent line
         self.setFillColor(ACCENT_BLUE)
-        self.rect(36, PAGE_HEIGHT - 18, PAGE_WIDTH - 72, 2.5, fill=True, stroke=False)
+        self.rect(36, PAGE_HEIGHT - 22, PAGE_WIDTH - 72, 3, fill=True, stroke=False)
 
-        # Draw footer
+        # Footer divider line
+        self.setStrokeColor(CARD_BORDER)
+        self.setLineWidth(0.8)
+        self.line(36, 28, PAGE_WIDTH - 36, 28)
+
+        # Footer text
+        self.setFont("Helvetica-Bold", 8)
+        self.setFillColor(HEADER_NAVY)
+        self.drawString(36, 16, "CodeForge Task Factory")
         self.setFont("Helvetica", 8)
         self.setFillColor(TEXT_MUTED)
-        self.drawString(36, 20, "CodeForge Task Factory | Track 1: Coding Task Factory | Innodata AI Hackathon")
+        self.drawString(145, 16, "|   Track 1: Coding Task Factory   |   Innodata AI Hackathon")
         
+        # Page count
         page_str = f"Slide {self._pageNumber} of {total_pages}"
-        self.drawRightString(PAGE_WIDTH - 36, 20, page_str)
+        self.setFont("Helvetica-Bold", 8)
+        self.setFillColor(HEADER_NAVY)
+        self.drawRightString(PAGE_WIDTH - 36, 16, page_str)
         self.restoreState()
 
 
@@ -69,20 +80,19 @@ def create_solution_deck_pdf(output_path: str):
         pagesize=landscape(A4),
         leftMargin=36,
         rightMargin=36,
-        topMargin=32,
+        topMargin=36,
         bottomMargin=36
     )
 
     styles = getSampleStyleSheet()
 
-    # Custom styles
     title_style = ParagraphStyle(
         "SlideTitle",
         parent=styles["Normal"],
         fontName="Helvetica-Bold",
         fontSize=20,
         leading=24,
-        textColor=ACCENT_BLUE,
+        textColor=HEADER_NAVY,
         spaceAfter=2
     )
 
@@ -102,7 +112,7 @@ def create_solution_deck_pdf(output_path: str):
         fontName="Helvetica-Bold",
         fontSize=12,
         leading=15,
-        textColor=colors.white,
+        textColor=HEADER_NAVY,
         spaceAfter=6
     )
 
@@ -111,7 +121,7 @@ def create_solution_deck_pdf(output_path: str):
         parent=styles["Normal"],
         fontName="Helvetica",
         fontSize=9.5,
-        leading=13.5,
+        leading=14,
         textColor=TEXT_PRIMARY
     )
 
@@ -120,7 +130,7 @@ def create_solution_deck_pdf(output_path: str):
         parent=styles["Normal"],
         fontName="Helvetica-Bold",
         fontSize=9.5,
-        leading=13.5,
+        leading=14,
         textColor=TEXT_PRIMARY
     )
 
@@ -129,17 +139,8 @@ def create_solution_deck_pdf(output_path: str):
         parent=styles["Normal"],
         fontName="Courier",
         fontSize=8.5,
-        leading=11.5,
-        textColor=colors.HexColor("#79c0ff")
-    )
-
-    badge_amber = ParagraphStyle(
-        "BadgeAmber",
-        parent=styles["Normal"],
-        fontName="Helvetica-Bold",
-        fontSize=8.5,
-        leading=10,
-        textColor=ACCENT_AMBER
+        leading=12,
+        textColor=CODE_TEXT
     )
 
     story = []
@@ -164,7 +165,7 @@ def create_solution_deck_pdf(output_path: str):
     )
     hero_table = Table([[Paragraph(hero_text, body_style)]], colWidths=[PAGE_WIDTH - 72])
     hero_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff6ff")),
         ("BOX", (0, 0), (-1, -1), 1.5, ACCENT_BLUE),
         ("PADDING", (0, 0), (-1, -1), 12),
     ]))
@@ -193,7 +194,7 @@ def create_solution_deck_pdf(output_path: str):
     tri_table = Table([[col1, col2, col3]], colWidths=[(PAGE_WIDTH - 96)/3.0]*3)
     tri_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
@@ -202,8 +203,8 @@ def create_solution_deck_pdf(output_path: str):
 
     repo_box = Table([[Paragraph("<b>Public GitHub Repository:</b> <u>https://github.com/Swathishankar0810/codeforge-task-factory</u>", body_style)]], colWidths=[PAGE_WIDTH - 72])
     repo_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#1c2128")),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f1f5f9")),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("PADDING", (0, 0), (-1, -1), 8),
     ]))
     story.append(repo_box)
@@ -218,7 +219,7 @@ def create_solution_deck_pdf(output_path: str):
     )
 
     left_flaws = [
-        Paragraph("<b>The Flaws in Current Coding Benchmarks:</b>", h3_style),
+        Paragraph("<font color='#dc2626'><b>The Flaws in Current Coding Benchmarks:</b></font>", h3_style),
         Paragraph("• <b>Dataset Contamination & Memorization:</b> Static benchmarks (HumanEval, MBPP) are crawled in pretraining data; LLMs regurgitate solutions without problem-solving.", body_style),
         Spacer(1, 4),
         Paragraph("• <b>Toy Algorithm Puzzles:</b> Real software engineering requires modifying large repositories with complex call graphs, not standalone puzzles.", body_style),
@@ -229,7 +230,7 @@ def create_solution_deck_pdf(output_path: str):
     ]
 
     right_solution = [
-        Paragraph("<b>The CodeForge Verification-First Solution:</b>", h3_style),
+        Paragraph("<font color='#16a34a'><b>The CodeForge Verification-First Solution:</b></font>", h3_style),
         Paragraph("• <b>Real Repository Grounding:</b> Ingests working repositories at stable commits where all baseline tests pass.", body_style),
         Spacer(1, 4),
         Paragraph("• <b>Realistic Feature Extensions:</b> Strictly focuses on new capabilities and behavioral changes (bug fixes are explicitly out of scope).", body_style),
@@ -241,8 +242,8 @@ def create_solution_deck_pdf(output_path: str):
 
     prob_table = Table([[left_flaws, right_solution]], colWidths=[(PAGE_WIDTH - 84)/2.0]*2)
     prob_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), CARD_BG),
-        ("BACKGROUND", (1, 0), (1, -1), CARD_BG),
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#fef2f2")),
+        ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#f0fdf4")),
         ("BOX", (0, 0), (0, -1), 1.5, ACCENT_RED),
         ("BOX", (1, 0), (1, -1), 1.5, ACCENT_GREEN),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -253,7 +254,7 @@ def create_solution_deck_pdf(output_path: str):
 
     callout = Table([[Paragraph("<b>Non-Negotiable Task Factory Principle:</b> A task is never published until it is empirically proven solvable (Oracle = 1.0), non-trivial (Baseline = 0.0), regression-free (100% existing tests pass), and sensitive to defects (&ge; 80% mutants trapped).", body_style)]], colWidths=[PAGE_WIDTH - 72])
     callout.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff6ff")),
         ("BOX", (0, 0), (-1, -1), 1, ACCENT_BLUE),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
@@ -268,12 +269,14 @@ def create_solution_deck_pdf(output_path: str):
         "Single repository (pallets/click @ 874ca2b) yielding 5 distinct behavioral tasks"
     )
 
+    th_style = ParagraphStyle("TH", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9, leading=12, textColor=colors.white)
+
     t_data = [
         [
-            Paragraph("<b>Task ID</b>", body_bold),
-            Paragraph("<b>Task Title</b>", body_bold),
-            Paragraph("<b>Architectural Scope</b>", body_bold),
-            Paragraph("<b>Distinct Behavioral Variation & Rules</b>", body_bold)
+            Paragraph("Task ID", th_style),
+            Paragraph("Task Title", th_style),
+            Paragraph("Architectural Scope", th_style),
+            Paragraph("Distinct Behavioral Variation & Rules", th_style)
         ],
         [
             Paragraph("<code>click-feat-01</code>", code_style),
@@ -309,9 +312,13 @@ def create_solution_deck_pdf(output_path: str):
 
     var_table = Table(t_data, colWidths=[90, 150, 140, PAGE_WIDTH - 72 - 380])
     var_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), CARD_HEADER_BG),
-        ("BACKGROUND", (0, 1), (-1, -1), CARD_BG),
-        ("GRID", (0, 0), (-1, -1), 0.5, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, 0), TABLE_HEADER_BG),
+        ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+        ("BACKGROUND", (0, 2), (-1, 2), TABLE_ALT_BG),
+        ("BACKGROUND", (0, 3), (-1, 3), colors.white),
+        ("BACKGROUND", (0, 4), (-1, 4), TABLE_ALT_BG),
+        ("BACKGROUND", (0, 5), (-1, 5), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 6),
     ]))
@@ -323,7 +330,7 @@ def create_solution_deck_pdf(output_path: str):
         "None are simple rewordings or cosmetic renamings. All features are non-existent upstream in <code>pallets/click</code>."
     )
     story.append(Table([[Paragraph(note_text, body_style)]], colWidths=[PAGE_WIDTH - 72], style=[
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff6ff")),
         ("BOX", (0, 0), (-1, -1), 1, ACCENT_BLUE),
         ("PADDING", (0, 0), (-1, -1), 8),
     ]))
@@ -368,7 +375,7 @@ def create_solution_deck_pdf(output_path: str):
     h_table = Table([[tree_col, specs_col]], colWidths=[(PAGE_WIDTH - 84)/2.0]*2)
     h_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 12),
     ]))
@@ -384,7 +391,7 @@ def create_solution_deck_pdf(output_path: str):
     )
 
     nop_col = [
-        Paragraph("<font color='#f0883e'><b>EVALUATION PASS 1: Baseline (nop) Check</b></font>", h3_style),
+        Paragraph("<font color='#d97706'><b>EVALUATION PASS 1: Baseline (nop) Check</b></font>", h3_style),
         Paragraph("Command: <code>harbor run -p &lt;task&gt; -a nop -k 1 -o &lt;out&gt; --no-delete -y</code>", code_style),
         Spacer(1, 6),
         Paragraph("• Executes feature tests against untouched base repository.", body_style),
@@ -394,7 +401,7 @@ def create_solution_deck_pdf(output_path: str):
     ]
 
     oracle_col = [
-        Paragraph("<font color='#3fb950'><b>EVALUATION PASS 2: Oracle (oracle) Check</b></font>", h3_style),
+        Paragraph("<font color='#16a34a'><b>EVALUATION PASS 2: Oracle (oracle) Check</b></font>", h3_style),
         Paragraph("Command: <code>harbor run -p &lt;task&gt; -a oracle -k 1 -o &lt;out&gt; --no-delete -y</code>", code_style),
         Spacer(1, 6),
         Paragraph("• Applies <code>solution.patch</code> and re-executes all test suites.", body_style),
@@ -405,8 +412,8 @@ def create_solution_deck_pdf(output_path: str):
 
     val_table = Table([[nop_col, oracle_col]], colWidths=[(PAGE_WIDTH - 84)/2.0]*2)
     val_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (0, -1), CARD_BG),
-        ("BACKGROUND", (1, 0), (1, -1), CARD_BG),
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#fffbeb")),
+        ("BACKGROUND", (1, 0), (1, -1), colors.HexColor("#f0fdf4")),
         ("BOX", (0, 0), (0, -1), 1.5, ACCENT_AMBER),
         ("BOX", (1, 0), (1, -1), 1.5, ACCENT_GREEN),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -423,8 +430,8 @@ def create_solution_deck_pdf(output_path: str):
         )
     ]], colWidths=[PAGE_WIDTH - 72])
     reward_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
     story.append(reward_box)
@@ -450,7 +457,7 @@ def create_solution_deck_pdf(output_path: str):
     ]
 
     mut_right = [
-        Paragraph("<font color='#3fb950' size='22'><b>100% Mutant Kill Rate</b></font>", h3_style),
+        Paragraph("<font color='#16a34a' size='22'><b>100% Mutant Kill Rate</b></font>", h3_style),
         Paragraph("Harbor Requirement: &ge; 80% defect detection.<br/>CodeForge achieved <b>10/10 mutants killed</b> across all 5 task suites.", body_style),
         Spacer(1, 8),
         Paragraph("• <code>click-feat-01</code> Bug Traps: <b>2/2 Killed (100%)</b>", body_style),
@@ -463,7 +470,7 @@ def create_solution_deck_pdf(output_path: str):
     mut_table = Table([[mut_left, mut_right]], colWidths=[(PAGE_WIDTH - 84)*0.6, (PAGE_WIDTH - 84)*0.4])
     mut_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 12),
     ]))
@@ -501,7 +508,7 @@ def create_solution_deck_pdf(output_path: str):
     rev_table = Table([[rev_left, rev_right]], colWidths=[(PAGE_WIDTH - 84)/2.0]*2)
     rev_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 12),
     ]))
@@ -510,13 +517,13 @@ def create_solution_deck_pdf(output_path: str):
 
     rev_box = Table([[
         Paragraph(
-            "<font color='#3fb950'><b>&#10004; Certified Reversibility:</b></font> All 5 tasks restore the repository to exact base commit "
+            "<font color='#16a34a'><b>&#10004; Certified Reversibility:</b></font> All 5 tasks restore the repository to exact base commit "
             "<code>874ca2b</code> with 0 dirty files or leftover cache artifacts.",
             body_style
         )
     ]], colWidths=[PAGE_WIDTH - 72])
     rev_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f0fdf4")),
         ("BOX", (0, 0), (-1, -1), 1, ACCENT_GREEN),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
@@ -532,21 +539,21 @@ def create_solution_deck_pdf(output_path: str):
     )
 
     s_col1 = [
-        Paragraph("<font color='#58a6ff'><b>Backend & Orchestration</b></font>", h3_style),
+        Paragraph("<font color='#2563eb'><b>Backend & Orchestration</b></font>", h3_style),
         Paragraph("• <b>Framework:</b> FastAPI & Pydantic v2", body_style),
         Paragraph("• <b>Harbor Interface:</b> Harbor CLI 0.25.x", body_style),
         Paragraph("• <b>AST Scanner:</b> Python <code>ast</code> for function and complexity extraction", body_style),
         Paragraph("• <b>VCS Engine:</b> Git CLI for unified diff patch generation", body_style),
     ]
     s_col2 = [
-        Paragraph("<font color='#3fb950'><b>Execution & Sandbox</b></font>", h3_style),
+        Paragraph("<font color='#16a34a'><b>Execution & Sandbox</b></font>", h3_style),
         Paragraph("• <b>Container Engine:</b> Docker with CPU & memory caps", body_style),
         Paragraph("• <b>Security Pre-screening:</b> AST blocks <code>socket</code>, <code>ctypes</code>, <code>subprocess</code>", body_style),
         Paragraph("• <b>Test Harness:</b> Pytest with custom JSON result collectors", body_style),
         Paragraph("• <b>Mutation Runner:</b> Automated bug trap injector", body_style),
     ]
     s_col3 = [
-        Paragraph("<font color='#f0883e'><b>Web Studio & Tooling</b></font>", h3_style),
+        Paragraph("<font color='#d97706'><b>Web Studio & Tooling</b></font>", h3_style),
         Paragraph("• <b>Frontend:</b> Next.js / HTML5 SPA, Tailwind CSS", body_style),
         Paragraph("• <b>Code Editor:</b> Monaco Editor loader", body_style),
         Paragraph("• <b>CLI Automation:</b> <code>codeforge_cli.py</code>", body_style),
@@ -556,7 +563,7 @@ def create_solution_deck_pdf(output_path: str):
     arch_table = Table([[s_col1, s_col2, s_col3]], colWidths=[(PAGE_WIDTH - 96)/3.0]*3)
     arch_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
@@ -572,8 +579,8 @@ def create_solution_deck_pdf(output_path: str):
         )
     ]], colWidths=[PAGE_WIDTH - 72])
     scale_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f8fafc")),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("PADDING", (0, 0), (-1, -1), 10),
     ]))
     story.append(scale_box)
@@ -589,60 +596,64 @@ def create_solution_deck_pdf(output_path: str):
 
     res_data = [
         [
-            Paragraph("<b>Task ID</b>", body_bold),
-            Paragraph("<b>Baseline (nop) Reward</b>", body_bold),
-            Paragraph("<b>Oracle (oracle) Reward</b>", body_bold),
-            Paragraph("<b>Regression Pass Rate</b>", body_bold),
-            Paragraph("<b>Mutant Kill Rate</b>", body_bold),
-            Paragraph("<b>Validation Status</b>", body_bold)
+            Paragraph("Task ID", th_style),
+            Paragraph("Baseline (nop) Reward", th_style),
+            Paragraph("Oracle (oracle) Reward", th_style),
+            Paragraph("Regression Pass Rate", th_style),
+            Paragraph("Mutant Kill Rate", th_style),
+            Paragraph("Validation Status", th_style)
         ],
         [
             Paragraph("<code>click-feat-01</code>", code_style),
-            Paragraph("<font color='#f0883e'><b>0.0</b> (Exit 1)</font>", body_style),
-            Paragraph("<font color='#3fb950'><b>1.0</b> (Exit 0)</font>", body_style),
+            Paragraph("<font color='#d97706'><b>0.0</b> (Exit 1)</font>", body_style),
+            Paragraph("<font color='#16a34a'><b>1.0</b> (Exit 0)</font>", body_style),
             Paragraph("100% (112/112 pass)", body_style),
             Paragraph("100% (2/2 killed)", body_style),
-            Paragraph("<font color='#3fb950'><b>VERIFIED SOLVABLE</b></font>", body_bold)
+            Paragraph("<font color='#16a34a'><b>VERIFIED SOLVABLE</b></font>", body_bold)
         ],
         [
             Paragraph("<code>click-feat-02</code>", code_style),
-            Paragraph("<font color='#f0883e'><b>0.0</b> (Exit 1)</font>", body_style),
-            Paragraph("<font color='#3fb950'><b>1.0</b> (Exit 0)</font>", body_style),
+            Paragraph("<font color='#d97706'><b>0.0</b> (Exit 1)</font>", body_style),
+            Paragraph("<font color='#16a34a'><b>1.0</b> (Exit 0)</font>", body_style),
             Paragraph("100% (112/112 pass)", body_style),
             Paragraph("100% (2/2 killed)", body_style),
-            Paragraph("<font color='#3fb950'><b>VERIFIED SOLVABLE</b></font>", body_bold)
+            Paragraph("<font color='#16a34a'><b>VERIFIED SOLVABLE</b></font>", body_bold)
         ],
         [
             Paragraph("<code>click-feat-03</code>", code_style),
-            Paragraph("<font color='#f0883e'><b>0.0</b> (Exit 1)</font>", body_style),
-            Paragraph("<font color='#3fb950'><b>1.0</b> (Exit 0)</font>", body_style),
+            Paragraph("<font color='#d97706'><b>0.0</b> (Exit 1)</font>", body_style),
+            Paragraph("<font color='#16a34a'><b>1.0</b> (Exit 0)</font>", body_style),
             Paragraph("100% (112/112 pass)", body_style),
             Paragraph("100% (2/2 killed)", body_style),
-            Paragraph("<font color='#3fb950'><b>VERIFIED SOLVABLE</b></font>", body_bold)
+            Paragraph("<font color='#16a34a'><b>VERIFIED SOLVABLE</b></font>", body_bold)
         ],
         [
             Paragraph("<code>click-feat-04</code>", code_style),
-            Paragraph("<font color='#f0883e'><b>0.0</b> (Exit 1)</font>", body_style),
-            Paragraph("<font color='#3fb950'><b>1.0</b> (Exit 0)</font>", body_style),
+            Paragraph("<font color='#d97706'><b>0.0</b> (Exit 1)</font>", body_style),
+            Paragraph("<font color='#16a34a'><b>1.0</b> (Exit 0)</font>", body_style),
             Paragraph("100% (112/112 pass)", body_style),
             Paragraph("100% (2/2 killed)", body_style),
-            Paragraph("<font color='#3fb950'><b>VERIFIED SOLVABLE</b></font>", body_bold)
+            Paragraph("<font color='#16a34a'><b>VERIFIED SOLVABLE</b></font>", body_bold)
         ],
         [
             Paragraph("<code>click-feat-05</code>", code_style),
-            Paragraph("<font color='#f0883e'><b>0.0</b> (Exit 1)</font>", body_style),
-            Paragraph("<font color='#3fb950'><b>1.0</b> (Exit 0)</font>", body_style),
+            Paragraph("<font color='#d97706'><b>0.0</b> (Exit 1)</font>", body_style),
+            Paragraph("<font color='#16a34a'><b>1.0</b> (Exit 0)</font>", body_style),
             Paragraph("100% (112/112 pass)", body_style),
             Paragraph("100% (2/2 killed)", body_style),
-            Paragraph("<font color='#3fb950'><b>VERIFIED SOLVABLE</b></font>", body_bold)
+            Paragraph("<font color='#16a34a'><b>VERIFIED SOLVABLE</b></font>", body_bold)
         ]
     ]
 
     res_table = Table(res_data, colWidths=[100, 115, 115, 120, 105, 130])
     res_table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), CARD_HEADER_BG),
-        ("BACKGROUND", (0, 1), (-1, -1), CARD_BG),
-        ("GRID", (0, 0), (-1, -1), 0.5, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, 0), TABLE_HEADER_BG),
+        ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+        ("BACKGROUND", (0, 2), (-1, 2), TABLE_ALT_BG),
+        ("BACKGROUND", (0, 3), (-1, 3), colors.white),
+        ("BACKGROUND", (0, 4), (-1, 4), TABLE_ALT_BG),
+        ("BACKGROUND", (0, 5), (-1, 5), colors.white),
+        ("GRID", (0, 0), (-1, -1), 0.5, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 6),
     ]))
@@ -654,8 +665,8 @@ def create_solution_deck_pdf(output_path: str):
     m_col3 = [Paragraph("<b>0 Regressions</b>", h3_style), Paragraph("Existing Click behavior preserved", body_style)]
     metrics_row = Table([[m_col1, m_col2, m_col3]], colWidths=[(PAGE_WIDTH - 96)/3.0]*3)
     metrics_row.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("PADDING", (0, 0), (-1, -1), 8),
     ]))
     story.append(metrics_row)
@@ -695,7 +706,7 @@ def create_solution_deck_pdf(output_path: str):
     c_table = Table([[c_left, c_right]], colWidths=[(PAGE_WIDTH - 84)/2.0]*2)
     c_table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), CARD_BG),
-        ("BOX", (0, 0), (-1, -1), 1, BORDER_COLOR),
+        ("BOX", (0, 0), (-1, -1), 1, CARD_BORDER),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("PADDING", (0, 0), (-1, -1), 12),
     ]))
@@ -704,13 +715,13 @@ def create_solution_deck_pdf(output_path: str):
 
     final_box = Table([[
         Paragraph(
-            "<font color='#58a6ff'><b>Ready for Finalist Live Presentation &bull; December 20</b></font><br/>"
+            "<font color='#1e3a8a'><b>Ready for Finalist Live Presentation &bull; December 20</b></font><br/>"
             "CodeForge sets the gold standard for verification-first, contamination-free AI coding evaluation.",
             body_style
         )
     ]], colWidths=[PAGE_WIDTH - 72])
     final_box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#161b22")),
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#eff6ff")),
         ("BOX", (0, 0), (-1, -1), 1.5, ACCENT_BLUE),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("PADDING", (0, 0), (-1, -1), 10),
